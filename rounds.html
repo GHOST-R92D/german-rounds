@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rounds — Medical German Flashcards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#f3f1ea;
+    --ink:#182524;
+    --muted:#66746f;
+    --sage:#2f6b5e;
+    --sage-deep:#1f4a41;
+    --sage-light:#e3ede9;
+    --alert:#b1462f;
+    --alert-light:#f7e8e2;
+    --border:#dcd6c6;
+    --card:#fffdf8;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+    radial-gradient(circle at 12% 0%, #f8f6ef 0%, var(--bg) 45%);
+    color:var(--ink);font-family:var(--sans);}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 20px 90px;}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;}
+  .brand{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-0.6px;}
+  .brand span{color:var(--sage);}
+  .brand-mark{display:inline-flex;align-items:center;gap:8px;}
+  .cross{width:14px;height:14px;position:relative;display:inline-block;}
+  .cross::before,.cross::after{content:'';position:absolute;background:var(--sage);}
+  .cross::before{width:14px;height:4px;top:5px;left:0;border-radius:1px;}
+  .cross::after{width:4px;height:14px;top:0;left:5px;border-radius:1px;}
+  .tagline{font-size:13.5px;color:var(--muted);margin-top:4px;margin-bottom:24px;}
+
+  /* Vitals / pulse progress strip — signature element */
+  .vitals{
+    background:linear-gradient(135deg, var(--sage-deep), #16332c);
+    border-radius:12px;padding:14px 18px;margin-bottom:24px;
+    display:flex;align-items:center;gap:16px;
+    box-shadow:0 4px 14px rgba(31,74,65,.18);
+  }
+  .vitals svg{flex:1;height:34px;display:block;overflow:visible;}
+  .vitals-line{fill:none;stroke:#8fe8cf;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .vitals-count{font-family:var(--mono);color:#eaf7f2;font-size:13px;white-space:nowrap;}
+  .vitals-count b{color:#8fe8cf;font-weight:500;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+  .chip{
+    font-family:var(--sans);font-size:13px;padding:6px 13px;border-radius:20px;
+    border:1px solid var(--border);background:var(--card);color:var(--muted);
+    cursor:pointer;transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--sage);color:var(--sage);}
+  .chip.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+
+  .card-area{position:relative;min-height:260px;perspective:1400px;}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:46px 32px;text-align:center;cursor:pointer;user-select:none;
+    box-shadow:0 1px 3px rgba(24,37,36,.05);
+    transition:box-shadow .2s ease, transform .45s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .card:hover{box-shadow:0 8px 24px rgba(24,37,36,.08);}
+  .card.is-flipped{transform:rotateX(360deg);}
+  .card-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--sage);margin-bottom:20px;}
+  .card-german{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.4;margin-bottom:12px;}
+  .card-english{font-size:16px;color:var(--muted);line-height:1.55;min-height:24px;}
+  .card-english.hidden-text{color:transparent;}
+  .card-hint{font-size:11.5px;color:var(--muted);margin-top:24px;opacity:.65;}
+
+  .controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .btn{
+    flex:1;min-width:100px;font-family:var(--sans);font-size:14px;font-weight:500;padding:12px 14px;
+    border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--ink);
+    cursor:pointer;transition:all .15s ease;
+  }
+  .btn:hover{border-color:var(--ink);transform:translateY(-1px);}
+  .btn.flip{color:var(--sage-deep);font-weight:600;border-color:var(--sage);background:var(--sage-light);}
+  .btn.flip:hover{background:var(--sage);color:#fff;}
+  .btn.again{color:var(--alert);}
+  .btn.again:hover{background:var(--alert-light);border-color:var(--alert);}
+  .btn.know{color:var(--sage);}
+  .btn.know:hover{background:var(--sage-light);border-color:var(--sage);}
+  .btn.grammar{flex:1.6;color:var(--ink);}
+  .btn.grammar.open{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .breakdown{
+    margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:20px 22px;font-family:var(--mono);font-size:13px;
+    animation:reveal .18s ease;
+  }
+  @keyframes reveal{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+  .breakdown-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);align-items:baseline;flex-wrap:wrap;}
+  .breakdown-row:last-of-type{border-bottom:none;}
+  .bd-word{color:var(--sage-deep);font-weight:600;min-width:120px;}
+  .bd-meaning{color:var(--ink);}
+  .bd-grammar{color:var(--muted);font-size:12px;}
+  .breakdown-note{margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);color:var(--muted);font-family:var(--sans);font-size:12.5px;line-height:1.5;}
+  .breakdown-note b{color:var(--ink);}
+
+  .settings{margin-top:36px;padding-top:18px;border-top:1px solid var(--border);}
+  .settings summary{cursor:pointer;font-size:12px;color:var(--muted);font-family:var(--mono);}
+  .settings-body{margin-top:12px;display:flex;gap:8px;}
+  .settings input{
+    flex:1;font-family:var(--mono);font-size:12px;padding:9px 10px;
+    border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--ink);
+  }
+  .settings button{
+    font-family:var(--sans);font-size:12px;padding:9px 14px;border-radius:7px;
+    border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;
+  }
+  .settings-help{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+  .status{font-size:11px;margin-top:8px;font-family:var(--mono);}
+  .status.ok{color:var(--sage);}
+  .status.err{color:var(--alert);}
+
+  @media (prefers-reduced-motion: reduce){
+    .breakdown{animation:none;}
+    .card{transition:box-shadow .2s ease;}
+    .card.is-flipped{transform:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand brand-mark"><span class="cross"></span>Ro<span>und</span>s</div>
+  </header>
+  <div class="tagline">Medical German, one sentence at a time — word by word, grammar included.</div>
+
+  <div class="vitals">
+    <svg viewBox="0 0 300 36" preserveAspectRatio="none"><path id="pulseLine" class="vitals-line" d=""/></svg>
+    <div class="vitals-count"><b id="reviewedCount">0</b> / <span id="totalCount">0</span> reviewed</div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="card-area">
+    <div class="card" id="card">
+      <div class="card-eyebrow" id="cardCat">—</div>
+      <div class="card-german" id="cardGerman">Loading…</div>
+      <div class="card-english hidden-text" id="cardEnglish"></div>
+      <div class="card-hint">Tap the card or press Flip to reveal the translation</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn again" id="btnAgain">✕ Again</button>
+    <button class="btn flip" id="btnFlip">⟲ Flip card</button>
+    <button class="btn know" id="btnKnow">✓ Know it</button>
+  </div>
+  <div class="controls">
+    <button class="btn grammar" id="btnGrammar">Explain grammar</button>
+  </div>
+
+  <div id="breakdownPanel"></div>
+
+  <details class="settings">
+    <summary>⚙ Data source (Google Sheet)</summary>
+    <div class="settings-body">
+      <input id="sheetUrl" placeholder="Paste your published CSV URL (File → Share → Publish to web → CSV)">
+      <button id="btnSave">Save</button>
+    </div>
+    <div class="settings-help">Without your own source, this uses the built-in starter set (101 sentences). Paste your published Google Sheet CSV link to use your own, growing collection instead — columns: id, category, german, english, breakdown, note.</div>
+    <div class="status" id="sourceStatus"></div>
+  </details>
+
+</div>
+
+<script>
+// ---------- Embedded fallback dataset (zero cost, zero setup) ----------
+const FALLBACK_DATA = [{"id": "1", "category": "Anamnese & Begrüßung", "german": "Wie kann ich Ihnen helfen?", "english": "How can I help you?", "breakdown": "Wie=how (interrogative adverb)|kann=can (modal verb 'können', 1st/3rd sg. present)|ich=I (pronoun, 1st sg. nom.)|Ihnen=you (pronoun 'Sie', dative, formal)|helfen=help (infinitive verb)", "note": "'helfen' takes the dative case, hence 'Ihnen' not 'Sie'."}, {"id": "2", "category": "Anamnese & Begrüßung", "german": "Was führt Sie heute zu uns?", "english": "What brings you here today?", "breakdown": "Was=what (interrogative pronoun)|führt=brings (verb 'führen', 3rd sg. present)|Sie=you (pronoun, formal, accusative)|heute=today (adverb)|zu=to (preposition, + dative)|uns=us (pronoun, dative)", "note": "'zu' always takes the dative case."}, {"id": "3", "category": "Anamnese & Begrüßung", "german": "Haben Sie Vorerkrankungen?", "english": "Do you have any pre-existing conditions?", "breakdown": "Haben=have (verb 'haben', formal present)|Sie=you (pronoun, formal, nom.)|Vorerkrankungen=pre-existing conditions (noun, fem. pl.)", "note": "Yes/no questions in German put the verb first."}, {"id": "4", "category": "Anamnese & Begrüßung", "german": "Nehmen Sie Medikamente ein?", "english": "Are you taking any medication?", "breakdown": "Nehmen...ein=take (separable verb 'einnehmen', present)|Sie=you (pronoun, formal, nom.)|Medikamente=medications (noun, neut. pl.)", "note": "Separable verbs split: the prefix 'ein-' moves to the end of the sentence."}, {"id": "5", "category": "Anamnese & Begrüßung", "german": "Haben Sie Allergien?", "english": "Do you have allergies?", "breakdown": "Haben=have (verb 'haben')|Sie=you (pronoun, formal)|Allergien=allergies (noun, fem. pl.)", "note": ""}, {"id": "6", "category": "Anamnese & Begrüßung", "german": "Wann haben die Beschwerden begonnen?", "english": "When did the symptoms start?", "breakdown": "Wann=when (interrogative adverb)|haben...begonnen=started (verb 'beginnen', perfect tense)|die=the (def. article, fem./pl. nom.)|Beschwerden=symptoms (noun, fem. pl.)", "note": "Perfect tense in German splits into 'haben/sein' + past participle at the end."}, {"id": "7", "category": "Anamnese & Begrüßung", "german": "Wurden Sie schon einmal operiert?", "english": "Have you had surgery before?", "breakdown": "Wurden=were (auxiliary 'werden', passive, formal past)|Sie=you (pronoun, formal)|schon einmal=already once (adverb phrase)|operiert=operated (past participle of 'operieren')", "note": "Passive voice: 'werden' + past participle."}, {"id": "8", "category": "Anamnese & Begrüßung", "german": "Rauchen Sie?", "english": "Do you smoke?", "breakdown": "Rauchen=smoke (verb 'rauchen', formal present)|Sie=you (pronoun, formal)", "note": ""}, {"id": "9", "category": "Anamnese & Begrüßung", "german": "Bitte nehmen Sie Platz.", "english": "Please have a seat.", "breakdown": "Bitte=please (adverb)|nehmen=take (verb 'nehmen', imperative formal)|Sie=you (pronoun, formal)|Platz=seat (noun, masc.)", "note": "Idiom: 'Platz nehmen' literally 'to take seat' = to sit down."}, {"id": "10", "category": "Anamnese & Begrüßung", "german": "Ich werde Sie jetzt untersuchen.", "english": "I will examine you now.", "breakdown": "Ich=I (pronoun, 1st sg. nom.)|werde=will (auxiliary 'werden', future tense)|Sie=you (pronoun, formal, accusative)|jetzt=now (adverb)|untersuchen=examine (infinitive verb)", "note": "Future tense: 'werden' + infinitive at the end of the sentence."}, {"id": "11", "category": "Allgemeine Symptome", "german": "Mir ist übel.", "english": "I feel sick / nauseous.", "breakdown": "Mir=to me (pronoun 'ich', dative)|ist=is (verb 'sein', 3rd sg. present)|übel=sick/nauseous (adjective, predicate)", "note": "German often expresses bodily feelings impersonally with dative: literally 'to me is sick'."}, {"id": "12", "category": "Allgemeine Symptome", "german": "Ich habe Fieber.", "english": "I have a fever.", "breakdown": "Ich=I (pronoun, nom.)|habe=have (verb 'haben', 1st sg.)|Fieber=fever (noun, neut.)", "note": ""}, {"id": "13", "category": "Allgemeine Symptome", "german": "Mir ist schwindelig.", "english": "I feel dizzy.", "breakdown": "Mir=to me (pronoun, dative)|ist=is (verb 'sein')|schwindelig=dizzy (adjective)", "note": ""}, {"id": "14", "category": "Allgemeine Symptome", "german": "Ich bin sehr müde.", "english": "I am very tired.", "breakdown": "Ich=I (pronoun, nom.)|bin=am (verb 'sein', 1st sg.)|sehr=very (adverb)|müde=tired (adjective)", "note": ""}, {"id": "15", "category": "Allgemeine Symptome", "german": "Ich habe keinen Appetit.", "english": "I have no appetite.", "breakdown": "Ich=I (pronoun)|habe=have (verb 'haben')|keinen=no/none (negative article, masc. acc.)|Appetit=appetite (noun, masc.)", "note": "'kein' negates a noun and declines like 'ein'."}, {"id": "16", "category": "Allgemeine Symptome", "german": "Ich habe Schlafprobleme.", "english": "I have sleep problems.", "breakdown": "Ich=I|habe=have (verb 'haben')|Schlafprobleme=sleep problems (compound noun: Schlaf + Probleme, neut. pl.)", "note": ""}, {"id": "17", "category": "Allgemeine Symptome", "german": "Ich schwitze stark.", "english": "I'm sweating a lot.", "breakdown": "Ich=I|schwitze=sweat (verb 'schwitzen', 1st sg.)|stark=strongly (adverb)", "note": ""}, {"id": "18", "category": "Allgemeine Symptome", "german": "Ich habe Husten.", "english": "I have a cough.", "breakdown": "Ich=I|habe=have|Husten=cough (noun, masc.)", "note": ""}, {"id": "19", "category": "Allgemeine Symptome", "german": "Ich bin kurzatmig.", "english": "I am short of breath.", "breakdown": "Ich=I|bin=am (verb 'sein')|kurzatmig=short of breath (adjective)", "note": ""}, {"id": "20", "category": "Allgemeine Symptome", "german": "Mein Herz rast.", "english": "My heart is racing.", "breakdown": "Mein=my (possessive article, neut. nom.)|Herz=heart (noun, neut.)|rast=races (verb 'rasen', 3rd sg.)", "note": ""}, {"id": "21", "category": "Schmerzbeschreibung", "german": "Wo tut es weh?", "english": "Where does it hurt?", "breakdown": "Wo=where (interrogative adverb)|tut=does (verb 'tun', 3rd sg., part of 'wehtun')|es=it (pronoun, nom.)|weh=hurt (part of separable verb 'wehtun')", "note": "'wehtun' (to hurt) is a separable verb: 'weh' detaches to the end."}, {"id": "22", "category": "Schmerzbeschreibung", "german": "Wie stark ist der Schmerz?", "english": "How strong is the pain?", "breakdown": "Wie=how (adverb)|stark=strong (adjective)|ist=is (verb 'sein')|der=the (def. article, masc. nom.)|Schmerz=pain (noun, masc.)", "note": ""}, {"id": "23", "category": "Schmerzbeschreibung", "german": "Ist der Schmerz stechend oder dumpf?", "english": "Is the pain sharp or dull?", "breakdown": "Ist=is (verb 'sein')|der Schmerz=the pain (noun, masc. nom.)|stechend=sharp/stabbing (adjective, present participle)|oder=or (conjunction)|dumpf=dull (adjective)", "note": ""}, {"id": "24", "category": "Schmerzbeschreibung", "german": "Kommt und geht der Schmerz?", "english": "Does the pain come and go?", "breakdown": "Kommt=comes (verb 'kommen', 3rd sg.)|und=and (conjunction)|geht=goes (verb 'gehen', 3rd sg.)|der Schmerz=the pain (noun, masc. nom.)", "note": ""}, {"id": "25", "category": "Schmerzbeschreibung", "german": "Strahlt der Schmerz irgendwohin aus?", "english": "Does the pain radiate anywhere?", "breakdown": "Strahlt...aus=radiates (separable verb 'ausstrahlen', 3rd sg.)|der Schmerz=the pain (noun, masc. nom.)|irgendwohin=anywhere (adverb)", "note": ""}, {"id": "26", "category": "Schmerzbeschreibung", "german": "Der Schmerz wird nachts schlimmer.", "english": "The pain gets worse at night.", "breakdown": "Der Schmerz=the pain (noun, masc. nom.)|wird=becomes (verb 'werden', 3rd sg.)|nachts=at night (adverb)|schlimmer=worse (comparative adjective)", "note": ""}, {"id": "27", "category": "Schmerzbeschreibung", "german": "Ich habe einen stechenden Schmerz in der Seite.", "english": "I have a stabbing pain in my side.", "breakdown": "Ich=I|habe=have|einen stechenden Schmerz=a stabbing pain (noun phrase, masc. acc.)|in=in (preposition, + dative)|der Seite=the side (noun, fem. dat.)", "note": ""}, {"id": "28", "category": "Schmerzbeschreibung", "german": "Mein Rücken tut weh, wenn ich mich bücke.", "english": "My back hurts when I bend over.", "breakdown": "Mein Rücken=my back (noun, masc. nom.)|tut weh=hurts (separable verb 'wehtun')|wenn=when (subordinating conjunction)|ich mich bücke=I bend down (reflexive verb 'sich bücken', 1st sg.)", "note": "'wenn' sends the conjugated verb to the end of its clause."}, {"id": "29", "category": "Schmerzbeschreibung", "german": "Ich habe pochende Kopfschmerzen.", "english": "I have a throbbing headache.", "breakdown": "Ich=I|habe=have|pochende=throbbing (adjective, present participle)|Kopfschmerzen=headache (noun, masc. pl.)", "note": ""}, {"id": "30", "category": "Schmerzbeschreibung", "german": "Es tut weh, wenn ich tief einatme.", "english": "It hurts when I breathe deeply.", "breakdown": "Es tut weh=it hurts (separable verb 'wehtun')|wenn=when (conjunction)|ich tief einatme=I breathe deeply (separable verb 'einatmen', 1st sg.)", "note": ""}, {"id": "31", "category": "Schmerzbeschreibung", "german": "Mein Magen krampft.", "english": "My stomach cramps.", "breakdown": "Mein Magen=my stomach (noun, masc. nom.)|krampft=cramps (verb 'krampfen', 3rd sg.)", "note": ""}, {"id": "32", "category": "Körperteile & Anatomie", "german": "der Kopf", "english": "the head", "breakdown": "der=the (def. article, masc. nom.)|Kopf=head (noun, masc.)", "note": ""}, {"id": "33", "category": "Körperteile & Anatomie", "german": "die Brust", "english": "the chest", "breakdown": "die=the (def. article, fem. nom.)|Brust=chest (noun, fem.)", "note": ""}, {"id": "34", "category": "Körperteile & Anatomie", "german": "der Bauch", "english": "the abdomen", "breakdown": "der=the (def. article, masc.)|Bauch=abdomen (noun, masc.)", "note": ""}, {"id": "35", "category": "Körperteile & Anatomie", "german": "der Rücken", "english": "the back", "breakdown": "der=the (masc.)|Rücken=back (noun, masc.)", "note": ""}, {"id": "36", "category": "Körperteile & Anatomie", "german": "der Arm", "english": "the arm", "breakdown": "der=the (masc.)|Arm=arm (noun, masc.)", "note": ""}, {"id": "37", "category": "Körperteile & Anatomie", "german": "das Bein", "english": "the leg", "breakdown": "das=the (def. article, neut.)|Bein=leg (noun, neut.)", "note": ""}, {"id": "38", "category": "Körperteile & Anatomie", "german": "die Hand", "english": "the hand", "breakdown": "die=the (fem.)|Hand=hand (noun, fem.)", "note": ""}, {"id": "39", "category": "Körperteile & Anatomie", "german": "der Fuß", "english": "the foot", "breakdown": "der=the (masc.)|Fuß=foot (noun, masc.)", "note": ""}, {"id": "40", "category": "Körperteile & Anatomie", "german": "das Herz", "english": "the heart", "breakdown": "das=the (neut.)|Herz=heart (noun, neut.)", "note": ""}, {"id": "41", "category": "Körperteile & Anatomie", "german": "die Lunge", "english": "the lung", "breakdown": "die=the (fem.)|Lunge=lung (noun, fem.)", "note": ""}, {"id": "42", "category": "Ärztliche Fragen", "german": "Haben Sie Atembeschwerden?", "english": "Do you have difficulty breathing?", "breakdown": "Haben=have (verb 'haben')|Sie=you (pronoun, formal)|Atembeschwerden=breathing difficulties (compound noun, fem. pl.: Atem + Beschwerden)", "note": ""}, {"id": "43", "category": "Ärztliche Fragen", "german": "Haben Sie Blut im Stuhl bemerkt?", "english": "Have you noticed blood in your stool?", "breakdown": "Haben...bemerkt=have noticed (verb 'bemerken', perfect tense)|Sie=you (pronoun, formal)|Blut=blood (noun, neut.)|im=in the (preposition 'in' + 'dem', dative)|Stuhl=stool (noun, masc.)", "note": ""}, {"id": "44", "category": "Ärztliche Fragen", "german": "Sind Sie gegen Medikamente allergisch?", "english": "Are you allergic to any medication?", "breakdown": "Sind=are (verb 'sein', formal)|Sie=you (pronoun, formal)|gegen=against (preposition, + accusative)|Medikamente=medications (noun, neut. pl., acc.)|allergisch=allergic (adjective)", "note": "'allergisch gegen' (allergic to) always pairs with the preposition 'gegen' + accusative."}, {"id": "45", "category": "Ärztliche Fragen", "german": "Haben Sie das Bewusstsein verloren?", "english": "Have you lost consciousness?", "breakdown": "Haben...verloren=have lost (verb 'verlieren', perfect tense)|Sie=you (pronoun, formal)|das Bewusstsein=consciousness (noun, neut. acc.)", "note": ""}, {"id": "46", "category": "Ärztliche Fragen", "german": "Können Sie Ihre Finger bewegen?", "english": "Can you move your fingers?", "breakdown": "Können=can (modal verb 'können', formal)|Sie=you (pronoun, formal)|Ihre=your (possessive article, pl. acc.)|Finger=fingers (noun, masc. pl.)|bewegen=move (infinitive verb)", "note": ""}, {"id": "47", "category": "Ärztliche Fragen", "german": "Tut es weh beim Schlucken?", "english": "Does it hurt to swallow?", "breakdown": "Tut...weh=hurts (separable verb 'wehtun', 3rd sg.)|es=it (pronoun, nom.)|beim=while (preposition 'bei' + 'dem', dative)|Schlucken=swallowing (nominalized verb, neut.)", "note": "German often turns a verb into a noun (capitalized infinitive) after prepositions like 'bei'."}, {"id": "48", "category": "Ärztliche Fragen", "german": "Wann haben Sie zuletzt gegessen?", "english": "When did you last eat?", "breakdown": "Wann=when (interrogative adverb)|haben...gegessen=did eat (verb 'essen', perfect tense)|Sie=you (pronoun, formal)|zuletzt=last (adverb)", "note": ""}, {"id": "49", "category": "Ärztliche Fragen", "german": "Spüren Sie ein Taubheitsgefühl?", "english": "Do you feel any numbness?", "breakdown": "Spüren=feel (verb 'spüren', formal present)|Sie=you (pronoun, formal)|ein Taubheitsgefühl=a numb feeling (noun, neut. acc.: Taubheit + Gefühl)", "note": ""}, {"id": "50", "category": "Ärztliche Fragen", "german": "Stehen Sie unter viel Stress?", "english": "Are you under a lot of stress?", "breakdown": "Stehen=are (literally 'stand') (verb 'stehen', formal)|Sie=you (pronoun, formal)|unter=under (preposition, + dative)|viel=a lot of (quantifier)|Stress=stress (noun, masc., dative)", "note": ""}, {"id": "51", "category": "Ärztliche Fragen", "german": "Wie ist Ihr Appetit in letzter Zeit?", "english": "How is your appetite lately?", "breakdown": "Wie=how (interrogative adverb)|ist=is (verb 'sein')|Ihr=your (possessive article, masc. nom.)|Appetit=appetite (noun, masc.)|in letzter Zeit=lately (adverbial phrase, dative)", "note": ""}, {"id": "52", "category": "Notfall & Notaufnahme", "german": "Rufen Sie einen Krankenwagen!", "english": "Call an ambulance!", "breakdown": "Rufen=call (verb 'rufen', imperative formal)|Sie=you (pronoun, formal)|einen Krankenwagen=an ambulance (noun, masc. acc.)", "note": ""}, {"id": "53", "category": "Notfall & Notaufnahme", "german": "Er ist bewusstlos.", "english": "He is unconscious.", "breakdown": "Er=he (pronoun, nom.)|ist=is (verb 'sein')|bewusstlos=unconscious (adjective)", "note": ""}, {"id": "54", "category": "Notfall & Notaufnahme", "german": "Sie atmet nicht.", "english": "She is not breathing.", "breakdown": "Sie=she (pronoun, nom.)|atmet=breathes (verb 'atmen', 3rd sg.)|nicht=not (negation)", "note": ""}, {"id": "55", "category": "Notfall & Notaufnahme", "german": "Er blutet stark.", "english": "He is bleeding heavily.", "breakdown": "Er=he (pronoun)|blutet=bleeds (verb 'bluten', 3rd sg.)|stark=heavily/strongly (adverb)", "note": ""}, {"id": "56", "category": "Notfall & Notaufnahme", "german": "Ich glaube, es ist ein Herzinfarkt.", "english": "I think it's a heart attack.", "breakdown": "Ich glaube=I think (verb 'glauben', 1st sg.)|es=it (pronoun, nom.)|ist=is (verb 'sein')|ein Herzinfarkt=a heart attack (noun, masc. nom.)", "note": ""}, {"id": "57", "category": "Notfall & Notaufnahme", "german": "Bleiben Sie ruhig, Hilfe ist unterwegs.", "english": "Stay calm, help is on the way.", "breakdown": "Bleiben=stay (verb 'bleiben', imperative formal)|Sie=you (pronoun, formal)|ruhig=calm (adjective)|Hilfe=help (noun, fem. nom.)|ist=is (verb 'sein')|unterwegs=on the way (adverb)", "note": ""}, {"id": "58", "category": "Notfall & Notaufnahme", "german": "Wir müssen die Blutung stoppen.", "english": "We need to stop the bleeding.", "breakdown": "Wir=we (pronoun, nom.)|müssen=must (modal verb 'müssen', 1st pl.)|die Blutung=the bleeding (noun, fem. acc.)|stoppen=stop (infinitive verb)", "note": ""}, {"id": "59", "category": "Notfall & Notaufnahme", "german": "Können Sie mir Ihren Namen sagen?", "english": "Can you tell me your name?", "breakdown": "Können=can (modal verb, formal)|Sie=you (pronoun, formal)|mir=to me (pronoun, dative)|Ihren Namen=your name (noun, masc. acc.)|sagen=say/tell (infinitive verb)", "note": ""}, {"id": "60", "category": "Notfall & Notaufnahme", "german": "Sein Puls ist sehr schwach.", "english": "His pulse is very weak.", "breakdown": "Sein=his (possessive article, masc. nom.)|Puls=pulse (noun, masc.)|ist=is (verb 'sein')|sehr=very (adverb)|schwach=weak (adjective)", "note": ""}, {"id": "61", "category": "Notfall & Notaufnahme", "german": "Beginnen Sie sofort mit der Wiederbelebung.", "english": "Start CPR immediately.", "breakdown": "Beginnen=begin (verb 'beginnen', imperative formal)|Sie=you (pronoun, formal)|sofort=immediately (adverb)|mit=with (preposition, + dative)|der Wiederbelebung=the resuscitation (noun, fem. dat.)", "note": ""}, {"id": "62", "category": "Medikamente & Apotheke", "german": "Nehmen Sie zweimal täglich eine Tablette.", "english": "Take one tablet twice a day.", "breakdown": "Nehmen=take (verb 'nehmen', imperative formal)|Sie=you (pronoun, formal)|zweimal täglich=twice daily (adverbial phrase)|eine Tablette=one tablet (noun, fem. acc.)", "note": ""}, {"id": "63", "category": "Medikamente & Apotheke", "german": "Nehmen Sie dieses Medikament zu den Mahlzeiten ein.", "english": "Take this medication with meals.", "breakdown": "Nehmen...ein=take (separable verb 'einnehmen', imperative formal)|Sie=you (pronoun, formal)|dieses Medikament=this medication (noun, neut. acc.)|zu den Mahlzeiten=with meals (preposition 'zu' + noun, dative pl.)", "note": ""}, {"id": "64", "category": "Medikamente & Apotheke", "german": "Dieses Medikament kann Müdigkeit verursachen.", "english": "This medicine may cause drowsiness.", "breakdown": "Dieses Medikament=this medication (noun, neut. nom.)|kann=can/may (modal verb 'können', 3rd sg.)|Müdigkeit=drowsiness (noun, fem. acc.)|verursachen=cause (infinitive verb)", "note": ""}, {"id": "65", "category": "Medikamente & Apotheke", "german": "Ich brauche ein Rezept dafür.", "english": "I need a prescription for this.", "breakdown": "Ich=I|brauche=need (verb 'brauchen', 1st sg.)|ein Rezept=a prescription (noun, neut. acc.)|dafür=for this/that (pronominal adverb)", "note": ""}, {"id": "66", "category": "Medikamente & Apotheke", "german": "Gibt es Nebenwirkungen?", "english": "Are there any side effects?", "breakdown": "Gibt es=are there (idiom 'es gibt' + verb 'geben', 3rd sg.)|Nebenwirkungen=side effects (noun, fem. pl., acc.)", "note": "'es gibt' (there is/are) always takes the accusative case."}, {"id": "67", "category": "Medikamente & Apotheke", "german": "Wie oft soll ich das einnehmen?", "english": "How often should I take this?", "breakdown": "Wie oft=how often (interrogative adverb)|soll=should (modal verb 'sollen', 1st sg.)|ich=I (pronoun)|das=this (demonstrative pronoun, acc.)|einnehmen=take (separable infinitive verb, sent to end with modal verbs)", "note": ""}, {"id": "68", "category": "Medikamente & Apotheke", "german": "Ich bin allergisch gegen Penizillin.", "english": "I'm allergic to penicillin.", "breakdown": "Ich=I|bin=am (verb 'sein')|allergisch=allergic (adjective)|gegen=to/against (preposition, + accusative)|Penizillin=penicillin (noun, neut., acc.)", "note": ""}, {"id": "69", "category": "Medikamente & Apotheke", "german": "Nehmen Sie dies auf nüchternen Magen ein.", "english": "Take this on an empty stomach.", "breakdown": "Nehmen...ein=take (separable verb 'einnehmen', imperative formal)|Sie=you (pronoun, formal)|dies=this (demonstrative pronoun, acc.)|auf nüchternen Magen=on an empty stomach (idiom, acc.)", "note": ""}, {"id": "70", "category": "Medikamente & Apotheke", "german": "Außerhalb der Reichweite von Kindern aufbewahren.", "english": "Keep out of reach of children.", "breakdown": "Außerhalb=outside of (preposition, + genitive)|der Reichweite=the reach (noun, fem. gen.)|von Kindern=of children (preposition 'von' + noun, dative pl.)|aufbewahren=keep/store (infinitive verb)", "note": ""}, {"id": "71", "category": "Medikamente & Apotheke", "german": "Ich brauche eine neue Verschreibung.", "english": "I need a refill of my prescription.", "breakdown": "Ich=I|brauche=need (verb 'brauchen')|eine neue Verschreibung=a new prescription (noun, fem. acc.)", "note": ""}, {"id": "72", "category": "Diagnostik & Untersuchungen", "german": "Wir müssen einige Untersuchungen durchführen.", "english": "We need to run some tests.", "breakdown": "Wir=we|müssen=must (modal verb 'müssen', 1st pl.)|einige Untersuchungen=some tests (noun, fem. pl. acc.)|durchführen=carry out (separable infinitive verb)", "note": ""}, {"id": "73", "category": "Diagnostik & Untersuchungen", "german": "Ich muss eine Blutprobe entnehmen.", "english": "I need to take a blood sample.", "breakdown": "Ich=I|muss=must (modal verb 'müssen', 1st sg.)|eine Blutprobe=a blood sample (noun, fem. acc.)|entnehmen=take/draw (infinitive verb)", "note": ""}, {"id": "74", "category": "Diagnostik & Untersuchungen", "german": "Wir machen ein Röntgenbild Ihrer Brust.", "english": "We'll take an X-ray of your chest.", "breakdown": "Wir=we|machen=make/take (verb 'machen', 1st pl.)|ein Röntgenbild=an X-ray (noun, neut. acc.)|Ihrer Brust=of your chest (possessive + noun, fem. genitive)", "note": ""}, {"id": "75", "category": "Diagnostik & Untersuchungen", "german": "Sie brauchen eine Kernspintomografie.", "english": "You need an MRI scan.", "breakdown": "Sie=you (pronoun, formal)|brauchen=need (verb 'brauchen', formal)|eine Kernspintomografie=an MRI scan (noun, fem. acc.)", "note": ""}, {"id": "76", "category": "Diagnostik & Untersuchungen", "german": "Bitte liegen Sie während der Untersuchung ruhig.", "english": "Please lie still during the scan.", "breakdown": "Bitte=please (adverb)|liegen=lie (verb 'liegen', imperative formal)|Sie=you (pronoun, formal)|während=during (preposition, + genitive)|der Untersuchung=the examination (noun, fem. gen.)|ruhig=still/calm (adjective)", "note": ""}, {"id": "77", "category": "Diagnostik & Untersuchungen", "german": "Ihr Blutdruck ist zu hoch.", "english": "Your blood pressure is too high.", "breakdown": "Ihr Blutdruck=your blood pressure (noun, masc. nom.)|ist=is (verb 'sein')|zu=too (adverb)|hoch=high (adjective)", "note": ""}, {"id": "78", "category": "Diagnostik & Untersuchungen", "german": "Ihr Blutzuckerspiegel ist erhöht.", "english": "Your blood sugar level is elevated.", "breakdown": "Ihr Blutzuckerspiegel=your blood sugar level (noun, masc. nom.)|ist=is (verb 'sein')|erhöht=elevated (past participle used as adjective)", "note": ""}, {"id": "79", "category": "Diagnostik & Untersuchungen", "german": "Die Ergebnisse liegen morgen vor.", "english": "The results will be ready tomorrow.", "breakdown": "Die Ergebnisse=the results (noun, neut. pl. nom.)|liegen...vor=are ready/available (separable verb 'vorliegen', 3rd pl.)|morgen=tomorrow (adverb)", "note": ""}, {"id": "80", "category": "Diagnostik & Untersuchungen", "german": "Wir müssen ein EKG durchführen.", "english": "We need to do an ECG.", "breakdown": "Wir=we|müssen=must (modal verb)|ein EKG=an ECG (noun, neut. acc.)|durchführen=carry out (separable infinitive verb)", "note": ""}, {"id": "81", "category": "Diagnostik & Untersuchungen", "german": "Die Untersuchung zeigt keine Auffälligkeiten.", "english": "The scan shows no abnormalities.", "breakdown": "Die Untersuchung=the examination (noun, fem. nom.)|zeigt=shows (verb 'zeigen', 3rd sg.)|keine=no (negative article, pl. acc.)|Auffälligkeiten=abnormalities (noun, fem. pl.)", "note": ""}, {"id": "82", "category": "Chronische Erkrankungen & Allergien", "german": "Sie haben Bluthochdruck.", "english": "You have high blood pressure.", "breakdown": "Sie=you (pronoun, formal)|haben=have (verb 'haben', formal)|Bluthochdruck=high blood pressure (compound noun, masc.)", "note": ""}, {"id": "83", "category": "Chronische Erkrankungen & Allergien", "german": "Sie haben Diabetes Typ zwei.", "english": "You have type two diabetes.", "breakdown": "Sie=you (pronoun, formal)|haben=have (verb 'haben')|Diabetes Typ zwei=type two diabetes (noun phrase, masc.)", "note": ""}, {"id": "84", "category": "Chronische Erkrankungen & Allergien", "german": "Sie müssen Ihren Blutzucker täglich kontrollieren.", "english": "You need to monitor your blood sugar daily.", "breakdown": "Sie=you (pronoun, formal)|müssen=must (modal verb, formal)|Ihren Blutzucker=your blood sugar (noun, masc. acc.)|täglich=daily (adverb)|kontrollieren=monitor (infinitive verb)", "note": ""}, {"id": "85", "category": "Chronische Erkrankungen & Allergien", "german": "Sie haben Asthma.", "english": "You have asthma.", "breakdown": "Sie=you (pronoun, formal)|haben=have (verb 'haben')|Asthma=asthma (noun, neut.)", "note": ""}, {"id": "86", "category": "Chronische Erkrankungen & Allergien", "german": "Sie sind allergisch gegen Pollen.", "english": "You are allergic to pollen.", "breakdown": "Sie=you (pronoun, formal)|sind=are (verb 'sein', formal)|allergisch=allergic (adjective)|gegen=to (preposition, + accusative)|Pollen=pollen (noun, masc. pl., acc.)", "note": ""}, {"id": "87", "category": "Chronische Erkrankungen & Allergien", "german": "Tragen Sie immer einen Adrenalin-Pen bei sich.", "english": "Always carry an EpiPen with you.", "breakdown": "Tragen...bei sich=carry with you (idiom 'bei sich tragen', imperative formal)|Sie=you (pronoun, formal)|immer=always (adverb)|einen Adrenalin-Pen=an EpiPen (noun, masc. acc.)", "note": ""}, {"id": "88", "category": "Chronische Erkrankungen & Allergien", "german": "Diese Erkrankung erfordert eine lebenslange Behandlung.", "english": "This condition requires lifelong treatment.", "breakdown": "Diese Erkrankung=this condition (noun, fem. nom.)|erfordert=requires (verb 'erfordern', 3rd sg.)|eine lebenslange Behandlung=a lifelong treatment (noun, fem. acc.)", "note": ""}, {"id": "89", "category": "Chronische Erkrankungen & Allergien", "german": "Sie brauchen für diese Erkrankung regelmäßige Kontrollen.", "english": "You need regular check-ups for this condition.", "breakdown": "Sie=you (pronoun, formal)|brauchen=need (verb 'brauchen', formal)|für=for (preposition, + accusative)|diese Erkrankung=this condition (noun, fem. acc.)|regelmäßige Kontrollen=regular check-ups (noun, fem. pl. acc.)", "note": ""}, {"id": "90", "category": "Chronische Erkrankungen & Allergien", "german": "Sie müssen Ihre Salzaufnahme reduzieren.", "english": "You need to reduce your salt intake.", "breakdown": "Sie=you (pronoun, formal)|müssen=must (modal verb)|Ihre Salzaufnahme=your salt intake (noun, fem. acc.)|reduzieren=reduce (infinitive verb)", "note": ""}, {"id": "91", "category": "Chronische Erkrankungen & Allergien", "german": "Ihre Erkrankung ist gut eingestellt.", "english": "Your condition is well controlled.", "breakdown": "Ihre Erkrankung=your condition (noun, fem. nom.)|ist=is (verb 'sein')|gut eingestellt=well controlled/managed (past participle phrase)", "note": ""}, {"id": "92", "category": "Entlassung & Nachsorge", "german": "Sie können heute nach Hause gehen.", "english": "You can go home today.", "breakdown": "Sie=you (pronoun, formal)|können=can (modal verb 'können', formal)|heute=today (adverb)|nach Hause=home (idiom, directional)|gehen=go (infinitive verb)", "note": ""}, {"id": "93", "category": "Entlassung & Nachsorge", "german": "Hier ist Ihr Entlassungsbericht.", "english": "Here is your discharge summary.", "breakdown": "Hier=here (adverb)|ist=is (verb 'sein')|Ihr Entlassungsbericht=your discharge report (noun, masc. nom.)", "note": ""}, {"id": "94", "category": "Entlassung & Nachsorge", "german": "Bitte vereinbaren Sie in zwei Wochen einen Kontrolltermin.", "english": "Please schedule a follow-up in two weeks.", "breakdown": "Bitte=please (adverb)|vereinbaren=schedule/arrange (verb, imperative formal)|Sie=you (pronoun, formal)|in zwei Wochen=in two weeks (adverbial phrase, dative)|einen Kontrolltermin=a follow-up appointment (noun, masc. acc.)", "note": ""}, {"id": "95", "category": "Entlassung & Nachsorge", "german": "Trinken Sie mindestens zwei Liter Wasser täglich.", "english": "Drink at least two liters of water daily.", "breakdown": "Trinken=drink (verb, imperative formal)|Sie=you (pronoun, formal)|mindestens=at least (adverb)|zwei Liter Wasser=two liters of water (noun phrase)|täglich=daily (adverb)", "note": ""}, {"id": "96", "category": "Entlassung & Nachsorge", "german": "Ruhen Sie sich in den nächsten Tagen viel aus.", "english": "Rest a lot over the next few days.", "breakdown": "Ruhen...aus=rest (separable reflexive verb 'sich ausruhen', imperative formal)|Sie sich=you...yourself (pronoun + reflexive pronoun, formal)|in den nächsten Tagen=over the next days (adverbial phrase, dative)|viel=a lot (adverb)", "note": ""}, {"id": "97", "category": "Entlassung & Nachsorge", "german": "Kontaktieren Sie Ihren Hausarzt, wenn die Beschwerden zurückkehren.", "english": "Contact your family doctor if symptoms return.", "breakdown": "Kontaktieren=contact (verb, imperative formal)|Sie=you (pronoun, formal)|Ihren Hausarzt=your family doctor (noun, masc. acc.)|wenn=if/when (subordinating conjunction)|die Beschwerden zurückkehren=the symptoms return (verb 'zurückkehren', 3rd pl.)", "note": ""}, {"id": "98", "category": "Entlassung & Nachsorge", "german": "Sie brauchen eine Krankschreibung für die Arbeit.", "english": "You need a sick note for work.", "breakdown": "Sie=you (pronoun, formal)|brauchen=need (verb 'brauchen')|eine Krankschreibung=a sick note (noun, fem. acc.)|für die Arbeit=for work (preposition 'für' + noun, fem. acc.)", "note": ""}, {"id": "99", "category": "Entlassung & Nachsorge", "german": "Ihr nächster Termin ist am Freitag.", "english": "Your next appointment is on Friday.", "breakdown": "Ihr nächster Termin=your next appointment (noun, masc. nom.)|ist=is (verb 'sein')|am Freitag=on Friday (preposition 'an' + 'dem', dative)", "note": ""}, {"id": "100", "category": "Entlassung & Nachsorge", "german": "Reduzieren Sie Ihren Zuckerkonsum.", "english": "Reduce your sugar consumption.", "breakdown": "Reduzieren=reduce (verb, imperative formal)|Sie=you (pronoun, formal)|Ihren Zuckerkonsum=your sugar consumption (noun, masc. acc.)", "note": ""}, {"id": "101", "category": "Entlassung & Nachsorge", "german": "Gute Besserung!", "english": "Get well soon!", "breakdown": "Gute=good (adjective, fem. acc., in fixed expression)|Besserung=recovery/improvement (noun, fem.)", "note": "Fixed idiom, literally 'good improvement' — the standard German way to wish someone well."}];
+
+// ---------- CSV parser (handles quoted fields) ----------
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i], next = text[i+1];
+    if(inQuotes){
+      if(c === '"' && next === '"'){ field+='"'; i++; }
+      else if(c === '"'){ inQuotes=false; }
+      else field += c;
+    } else {
+      if(c === '"'){ inQuotes = true; }
+      else if(c === ','){ row.push(field); field=''; }
+      else if(c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else if(c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  const headers = rows.shift().map(h=>h.trim());
+  return rows.filter(r=>r.length>1).map(r=>{
+    const obj = {};
+    headers.forEach((h,i)=> obj[h] = (r[i]||'').trim());
+    return obj;
+  });
+}
+
+function parseBreakdown(str){
+  if(!str) return [];
+  return str.split('|').map(seg=>{
+    const [wordPart, rest] = seg.split('=');
+    if(!rest) return {word: wordPart, meaning:'', grammar:''};
+    const m = rest.match(/^(.*?)(\s*\(([^)]*)\))?$/);
+    return {
+      word: (wordPart||'').trim(),
+      meaning: (m && m[1] ? m[1].trim() : rest.trim()),
+      grammar: (m && m[3]) ? m[3].trim() : ''
+    };
+  });
+}
+
+// ---------- State ----------
+let CARDS = [];
+let filtered = [];
+let activeCat = 'All';
+let idx = 0;
+let flipped = false;
+let grammarOpen = false;
+let reviewedIds = new Set();
+
+const els = {
+  chips: document.getElementById('chips'),
+  card: document.getElementById('card'),
+  cardCat: document.getElementById('cardCat'),
+  cardGerman: document.getElementById('cardGerman'),
+  cardEnglish: document.getElementById('cardEnglish'),
+  breakdownPanel: document.getElementById('breakdownPanel'),
+  btnGrammar: document.getElementById('btnGrammar'),
+  btnFlip: document.getElementById('btnFlip'),
+  btnAgain: document.getElementById('btnAgain'),
+  btnKnow: document.getElementById('btnKnow'),
+  reviewedCount: document.getElementById('reviewedCount'),
+  totalCount: document.getElementById('totalCount'),
+  pulseLine: document.getElementById('pulseLine'),
+  sheetUrl: document.getElementById('sheetUrl'),
+  btnSave: document.getElementById('btnSave'),
+  sourceStatus: document.getElementById('sourceStatus'),
+};
+
+function drawPulse(ratio){
+  const w = 300, h = 36, mid = h/2;
+  const spikeX = Math.max(20, Math.min(w-20, ratio * w));
+  let d = `M0,${mid} `;
+  const segments = 8;
+  for(let i=0;i<=segments;i++){
+    const x = (w/segments)*i;
+    if(Math.abs(x - spikeX) < (w/segments)){
+      d += `L${x-6},${mid} L${x-2},${mid-12} L${x+2},${mid+14} L${x+6},${mid} `;
+    } else {
+      d += `L${x},${mid} `;
+    }
+  }
+  els.pulseLine.setAttribute('d', d);
+}
+
+function renderChips(){
+  const cats = ['All', ...Array.from(new Set(CARDS.map(c=>c.category)))];
+  els.chips.innerHTML = '';
+  cats.forEach(cat=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (cat===activeCat ? ' active' : '');
+    chip.textContent = cat;
+    chip.onclick = () => { activeCat = cat; applyFilter(); };
+    els.chips.appendChild(chip);
+  });
+}
+
+function applyFilter(){
+  filtered = activeCat==='All' ? CARDS.slice() : CARDS.filter(c=>c.category===activeCat);
+  idx = 0;
+  renderChips();
+  renderCard();
+}
+
+function renderCard(){
+  flipped = false;
+  grammarOpen = false;
+  els.card.classList.remove('is-flipped');
+  els.breakdownPanel.innerHTML = '';
+  els.btnGrammar.classList.remove('open');
+  els.btnGrammar.textContent = 'Explain grammar';
+
+  if(filtered.length===0){
+    els.cardCat.textContent = '—';
+    els.cardGerman.textContent = 'No cards in this category.';
+    els.cardEnglish.textContent = '';
+    els.cardEnglish.classList.add('hidden-text');
+    return;
+  }
+  const c = filtered[idx % filtered.length];
+  els.cardCat.textContent = c.category;
+  els.cardGerman.textContent = c.german;
+  els.cardEnglish.textContent = c.english;
+  els.cardEnglish.classList.add('hidden-text');
+
+  const ratio = CARDS.length ? reviewedIds.size / CARDS.length : 0;
+  els.reviewedCount.textContent = reviewedIds.size;
+  els.totalCount.textContent = CARDS.length;
+  drawPulse(ratio);
+}
+
+function currentCard(){
+  return filtered.length ? filtered[idx % filtered.length] : null;
+}
+
+function nextCard(){
+  idx = (idx + 1) % Math.max(filtered.length,1);
+  renderCard();
+}
+
+function doFlip(){
+  flipped = !flipped;
+  els.card.classList.toggle('is-flipped', flipped);
+  els.cardEnglish.classList.toggle('hidden-text', !flipped);
+}
+
+els.card.onclick = () => doFlip();
+els.btnFlip.onclick = (e) => { e.stopPropagation(); doFlip(); };
+
+els.btnAgain.onclick = () => { nextCard(); };
+els.btnKnow.onclick = () => {
+  const c = currentCard();
+  if(c){ reviewedIds.add(c.id); saveProgress(); }
+  nextCard();
+};
+
+els.btnGrammar.onclick = () => {
+  grammarOpen = !grammarOpen;
+  const c = currentCard();
+  if(!c) return;
+  if(grammarOpen){
+    els.btnGrammar.classList.add('open');
+    els.btnGrammar.textContent = 'Hide grammar';
+    const words = parseBreakdown(c.breakdown);
+    let html = '<div class="breakdown">';
+    words.forEach(w=>{
+      html += `<div class="breakdown-row">
+        <div class="bd-word">${escapeHtml(w.word)}</div>
+        <div class="bd-meaning">${escapeHtml(w.meaning)}</div>
+        <div class="bd-grammar">${escapeHtml(w.grammar)}</div>
+      </div>`;
+    });
+    if(c.note){
+      html += `<div class="breakdown-note"><b>Note:</b> ${escapeHtml(c.note)}</div>`;
+    }
+    html += '</div>';
+    els.breakdownPanel.innerHTML = html;
+  } else {
+    els.btnGrammar.classList.remove('open');
+    els.btnGrammar.textContent = 'Explain grammar';
+    els.breakdownPanel.innerHTML = '';
+  }
+};
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ---------- Persistence ----------
+async function loadProgress(){
+  try{
+    const res = await window.storage.get('rounds:reviewed', false);
+    if(res && res.value){
+      reviewedIds = new Set(JSON.parse(res.value));
+    }
+  }catch(e){ /* no saved progress yet */ }
+}
+async function saveProgress(){
+  try{
+    await window.storage.set('rounds:reviewed', JSON.stringify(Array.from(reviewedIds)), false);
+  }catch(e){ console.warn('progress save failed', e); }
+}
+
+// ---------- Data source loading ----------
+async function loadData(){
+  let savedUrl = '';
+  try{
+    const res = await window.storage.get('rounds:sheetUrl', false);
+    if(res && res.value) savedUrl = res.value;
+  }catch(e){}
+
+  if(savedUrl){
+    els.sheetUrl.value = savedUrl;
+    try{
+      const resp = await fetch(savedUrl);
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      const text = await resp.text();
+      const parsed = parseCSV(text);
+      if(parsed.length){
+        CARDS = parsed;
+        setStatus('Custom source loaded: ' + parsed.length + ' cards.', true);
+        return;
+      }
+    }catch(e){
+      setStatus('Could not load sheet (' + e.message + '). Showing the built-in set instead.', false);
+    }
+  }
+  CARDS = FALLBACK_DATA;
+  if(!savedUrl) setStatus('Built-in set active: ' + CARDS.length + ' cards.', true);
+}
+
+function setStatus(msg, ok){
+  els.sourceStatus.textContent = msg;
+  els.sourceStatus.className = 'status ' + (ok ? 'ok' : 'err');
+}
+
+els.btnSave.onclick = async () => {
+  const url = els.sheetUrl.value.trim();
+  try{
+    await window.storage.set('rounds:sheetUrl', url, false);
+    setStatus('Saved. Reloading…', true);
+    await loadData();
+    applyFilter();
+  }catch(e){
+    setStatus('Save failed.', false);
+  }
+};
+
+// ---------- Init ----------
+(async function init(){
+  await loadProgress();
+  await loadData();
+  applyFilter();
+})();
+</script>
+</body>
+</html>
